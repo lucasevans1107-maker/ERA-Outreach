@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Era | Lead Management System</title>
+    <meta name="description" content="AI-powered lead prospecting, research, and outreach automation for service businesses.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo-container">
+                <div class="logo-mark">
+                    <i data-lucide="zap" class="icon-brand"></i>
+                </div>
+                <h2>Era<span>Outreach</span></h2>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" id="nav-dashboard">
+                    <i data-lucide="layout-dashboard"></i> Dashboard
+                </a>
+                <a href="#" class="nav-item" id="nav-prospect" onclick="openProspectModal()">
+                    <i data-lucide="radar"></i> Find Leads
+                </a>
+                <a href="#" class="nav-item" id="nav-add" onclick="openAddModal()">
+                    <i data-lucide="user-plus"></i> Add Lead
+                </a>
+                <a href="#" class="nav-item" id="nav-gmail-info" onclick="openGmailModal()">
+                    <i data-lucide="mail"></i> Gmail Setup
+                </a>
+            </nav>
+
+            <div class="system-status" id="system-status">
+                <div class="status-dot"></div>
+                <span>Checking status...</span>
+            </div>
+
+            <div class="daily-limit-widget">
+                <div class="widget-header">
+                    <span>Daily Send Cap</span>
+                    <span id="sent-count">0/30</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="sent-progress"></div>
+                </div>
+                <p>Emails sent today</p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="header-titles">
+                    <h1>Lead Intelligence</h1>
+                    <p>Automated Prospecting & Outreach</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" id="btn-followups" onclick="checkFollowups()">
+                        <i data-lucide="clock"></i> Check Follow-ups
+                    </button>
+                    <button class="btn btn-primary" id="btn-run" onclick="runAutomations()">
+                        <i data-lucide="play"></i> Run All Agents
+                    </button>
+                </div>
+            </header>
+
+            <!-- Stats Row -->
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: rgba(56,189,248,0.15); color: var(--accent-primary);">
+                        <i data-lucide="users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-total">0</span>
+                        <span class="stat-label">Total Leads</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: rgba(245,158,11,0.15); color: #FCD34D;">
+                        <i data-lucide="search"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-pending">0</span>
+                        <span class="stat-label">Needs Research</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: rgba(16,185,129,0.15); color: #6EE7B7;">
+                        <i data-lucide="check-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-approved">0</span>
+                        <span class="stat-label">Ready to Send</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: rgba(239,68,68,0.15); color: #FCA5A5;">
+                        <i data-lucide="alert-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-followup">0</span>
+                        <span class="stat-label">Follow-up Needed</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div class="table-container">
+                <table class="leads-table">
+                    <thead>
+                        <tr>
+                            <th>Company</th>
+                            <th>Website</th>
+                            <th>Lead Name</th>
+                            <th>Email</th>
+                            <th>Personalized Intro</th>
+                            <th>Status</th>
+                            <th>Last Contacted</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leads-body">
+                    </tbody>
+                </table>
+                <div class="empty-state" id="empty-state" style="display:none;">
+                    <i data-lucide="inbox" style="width:48px;height:48px;color:var(--text-secondary);"></i>
+                    <h3>No leads yet</h3>
+                    <p>Click "Find Leads" in the sidebar to start prospecting service businesses.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Prospect Modal -->
+    <div class="modal-overlay" id="prospect-modal" style="display:none;">
+        <div class="modal">
+            <div class="modal-header">
+                <h2><i data-lucide="radar"></i> Find Service Businesses</h2>
+                <button class="modal-close" onclick="closeModals()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-desc">Search for owner-operated service businesses that rely on phone calls and have no visible automation.</p>
+                <div class="form-group">
+                    <label>Industry / Service Type</label>
+                    <input type="text" id="prospect-industry" placeholder="e.g. plumbing, HVAC, landscaping, cleaning" />
+                </div>
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" id="prospect-location" placeholder="e.g. Austin TX, Dallas, Houston" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModals()">Cancel</button>
+                <button class="btn btn-primary" id="btn-prospect" onclick="runProspect()">
+                    <i data-lucide="search"></i> Find Leads
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Lead Modal -->
+    <div class="modal-overlay" id="add-modal" style="display:none;">
+        <div class="modal">
+            <div class="modal-header">
+                <h2><i data-lucide="user-plus"></i> Add Lead Manually</h2>
+                <button class="modal-close" onclick="closeModals()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Company Name</label>
+                    <input type="text" id="add-company" placeholder="e.g. Joe's Plumbing" />
+                </div>
+                <div class="form-group">
+                    <label>Website</label>
+                    <input type="text" id="add-website" placeholder="e.g. joesplumbing.com" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModals()">Cancel</button>
+                <button class="btn btn-primary" onclick="addLead()">
+                    <i data-lucide="plus"></i> Add Lead
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gmail Setup Modal -->
+    <div class="modal-overlay" id="gmail-modal" style="display:none;">
+        <div class="modal modal-wide">
+            <div class="modal-header">
+                <h2><i data-lucide="mail"></i> Gmail Integration Setup</h2>
+                <button class="modal-close" onclick="closeModals()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="gmail-instructions">
+                    <h3>To send real emails via Gmail, you need:</h3>
+                    
+                    <div class="setup-step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <h4>Enable 2-Factor Authentication</h4>
+                            <p>Go to <a href="https://myaccount.google.com/security" target="_blank">Google Account Security</a> and enable 2-Step Verification.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="setup-step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <h4>Generate an App Password</h4>
+                            <p>Go to <a href="https://myaccount.google.com/apppasswords" target="_blank">App Passwords</a>, select "Mail" as the app, and generate a 16-character password.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="setup-step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <h4>Add to your .env file</h4>
+                            <code class="code-block">
+GMAIL_ADDRESS=your.email@gmail.com
+GMAIL_APP_PASSWORD=xxxx xxxx xxxx xxxx
+                            </code>
+                        </div>
+                    </div>
+                    
+                    <div class="setup-step">
+                        <div class="step-number">4</div>
+                        <div class="step-content">
+                            <h4>Restart the server</h4>
+                            <p>The system will automatically detect the Gmail credentials and enable real email sending. Emails are capped at 30/day and randomized between 9 AM - 5 PM.</p>
+                        </div>
+                    </div>
+
+                    <div class="gmail-note">
+                        <strong>⚠️ Important:</strong> Without Gmail credentials, the "Send" action will simulate sending by updating the status and timestamp. No actual emails are sent until you complete the setup above.
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="closeModals()">Got it</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>
