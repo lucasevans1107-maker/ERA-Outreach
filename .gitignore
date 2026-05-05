@@ -1,7 +1,13 @@
 .env
 .venv/
+venv/
 __pycache__/
 *.pyc
-leads.json
+*.pyo
 node_modules/
 .vercel/
+
+# ERA Outreach runtime dirs
+data/
+credentials/
+logs/

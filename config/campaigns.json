@@ -1,0 +1,37 @@
+{
+  "campaigns": [
+    {
+      "id": "dental-dallas",
+      "name": "Dental Clinics - Dallas",
+      "active": true,
+      "search_queries": [
+        "dental clinic",
+        "dentist office",
+        "family dentist",
+        "cosmetic dentist",
+        "orthodontist",
+        "pediatric dentist",
+        "dental group"
+      ],
+      "locations": [
+        "Dallas, TX",
+        "Plano, TX",
+        "Frisco, TX",
+        "McKinney, TX",
+        "Allen, TX",
+        "Richardson, TX",
+        "Garland, TX",
+        "Irving, TX",
+        "Arlington, TX",
+        "Southlake, TX"
+      ],
+      "min_rating": 3.8,
+      "min_reviews": 15,
+      "daily_scrape_limit": 50,
+      "daily_send_limit": 30,
+      "follow_up_days": [3, 7],
+      "subject_variant": "A",
+      "niche": "dental"
+    }
+  ]
+}
